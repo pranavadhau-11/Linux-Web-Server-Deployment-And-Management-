@@ -1,0 +1,144 @@
+# Apache HTTPD Service Configuration and Management
+
+## 1. Introduction
+
+The Apache HTTP Server runs as a Linux system service named `httpd` on RHEL / Rocky Linux.
+
+The `systemctl` command is used to start, stop, restart, reload, enable, disable, and monitor the Apache service.
+
+## 2. Check Apache Service Status
+
+```bash
+sudo systemctl status httpd
+```
+
+**Purpose:** Checks whether the Apache service is running or stopped.
+
+## 3. Start Apache Service
+
+```bash
+sudo systemctl start httpd
+```
+
+**Purpose:** Starts the Apache web server.
+
+## 4. Stop Apache Service
+
+```bash
+sudo systemctl stop httpd
+```
+
+**Purpose:** Stops the Apache web server.
+
+## 5. Restart Apache Service
+
+```bash
+sudo systemctl restart httpd
+```
+
+**Purpose:** Stops and starts Apache again. Useful after configuration changes that require a restart.
+
+## 6. Reload Apache Service
+
+```bash
+sudo systemctl reload httpd
+```
+
+**Purpose:** Reloads Apache configuration without a full service restart, when supported by the configuration change.
+
+## 7. Enable Apache at Boot
+
+```bash
+sudo systemctl enable httpd
+```
+
+**Purpose:** Automatically starts Apache when the system boots.
+
+## 8. Disable Apache at Boot
+
+```bash
+sudo systemctl disable httpd
+```
+
+**Purpose:** Prevents Apache from starting automatically during system boot.
+
+## 9. Check Whether Apache Is Enabled
+
+```bash
+sudo systemctl is-enabled httpd
+```
+
+## 10. Check Running Services
+
+```bash
+sudo systemctl list-units --type=service --state=running
+```
+
+## 11. Check Failed Services
+
+```bash
+sudo systemctl --failed
+```
+
+## 12. View Apache Service Logs
+
+View recent Apache journal entries:
+
+```bash
+sudo journalctl -u httpd -n 30
+```
+
+Follow live Apache journal entries:
+
+```bash
+sudo journalctl -u httpd -f
+```
+
+## 13. Apache Configuration Validation
+
+Before restarting Apache, check the configuration syntax:
+
+```bash
+sudo apachectl configtest
+```
+
+Expected output:
+
+```text
+Syntax OK
+```
+
+## 14. Apache Service Troubleshooting
+
+| Problem | Command / Solution |
+|---|---|
+| Apache is stopped | `sudo systemctl start httpd` |
+| Website changes are not reflected | `sudo systemctl reload httpd` |
+| Apache does not start at boot | `sudo systemctl enable httpd` |
+| Apache service has failed | `sudo systemctl status httpd` |
+| Configuration error | `sudo apachectl configtest` |
+| Need service journal details | `sudo journalctl -u httpd -n 30` |
+
+## 15. Practical Workflow
+
+1. Check Apache service status.
+2. Start Apache if it is stopped.
+3. Enable Apache at boot.
+4. Validate Apache configuration.
+5. Reload or restart Apache when required.
+6. Verify website access using a browser or curl.
+
+## 16. Project Outcome
+
+Successfully managed the Apache HTTPD service using systemctl commands.
+
+This module demonstrates practical Linux service administration and basic web server troubleshooting.
+
+## 17. Skills Demonstrated
+
+- systemctl
+- Apache HTTPD Service Management
+- Linux Service Administration
+- Configuration Validation
+- Journal Log Analysis
+- Web Server Troubleshooting

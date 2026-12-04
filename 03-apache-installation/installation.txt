@@ -1,0 +1,147 @@
+# Apache HTTP Server Installation on Linux
+
+## 1. Introduction
+
+Apache HTTP Server is an open-source web server used to host websites and web applications.
+
+This document explains how to install Apache on RHEL / Rocky Linux.
+
+## 2. Requirements
+
+- RHEL / Rocky Linux
+- Root or sudo access
+- Internet connection
+- DNF package manager
+
+## 3. Installation Steps
+
+### Step 1: Update System Packages
+
+```bash
+sudo dnf update -y
+```
+
+### Step 2: Install Apache HTTP Server
+
+```bash
+sudo dnf install httpd -y
+```
+
+### Step 3: Verify Apache Installation
+
+```bash
+httpd -v
+```
+
+### Step 4: Check Installed Package
+
+```bash
+rpm -q httpd
+```
+
+### Step 5: Start Apache
+
+```bash
+sudo systemctl start httpd
+```
+
+### Step 6: Verify Installation
+
+```bash
+sudo systemctl status httpd
+```
+
+## 4. Firewall Configuration
+
+Allow HTTP traffic:
+
+```bash
+sudo firewall-cmd --permanent --add-service=http
+```
+
+Allow HTTPS traffic:
+
+```bash
+sudo firewall-cmd --permanent --add-service=https
+```
+
+Apply firewall rules:
+
+```bash
+sudo firewall-cmd --reload
+```
+
+Verify:
+
+```bash
+sudo firewall-cmd --list-services
+```
+
+## 5. Test Apache Installation
+
+Check Apache locally:
+
+```bash
+curl http://localhost
+```
+
+Find the server IP:
+
+```bash
+ip addr
+```
+
+Open a browser and enter:
+
+```text
+http://SERVER-IP
+```
+
+Replace `SERVER-IP` with your Linux machine's IP address.
+
+## 6. Important Apache Paths
+
+| Path | Description |
+|---|---|
+| `/etc/httpd/` | Apache configuration directory |
+| `/etc/httpd/conf/httpd.conf` | Main configuration file |
+| `/var/www/html/` | Default website directory |
+| `/var/log/httpd/` | Apache log directory |
+
+## 7. Common Troubleshooting Commands
+
+Check Apache package:
+
+```bash
+rpm -q httpd
+```
+
+Check Apache status:
+
+```bash
+sudo systemctl status httpd
+```
+
+Check configuration syntax:
+
+```bash
+sudo apachectl configtest
+```
+
+Check Apache error log:
+
+```bash
+sudo tail -f /var/log/httpd/error_log
+```
+
+## 8. Outcome
+
+Apache HTTP Server was successfully installed on Linux and verified using systemctl and curl.
+
+## 9. Skills Demonstrated
+
+- Linux Package Management
+- Apache Installation
+- Firewall Configuration
+- Service Verification
+- Basic Web Server Troubleshooting
