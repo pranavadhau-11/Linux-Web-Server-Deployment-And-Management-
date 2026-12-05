@@ -1,0 +1,155 @@
+# Module 08: Host Website with HTTPS
+## commands.txt
+
+### 1. Install Required Packages
+```bash
+sudo dnf install httpd mod_ssl openssl -y
+```
+
+### 2. Verify Installed Packages
+```bash
+rpm -q httpd mod_ssl openssl
+```
+
+### 3. Start and Enable Apache
+```bash
+sudo systemctl start httpd
+sudo systemctl enable httpd
+sudo systemctl status httpd
+```
+
+### 4. Create a Test Website
+```bash
+sudo vi /var/www/html/index.html
+```
+
+### 5. Configure Firewall
+```bash
+sudo firewall-cmd --permanent --add-service=http
+sudo firewall-cmd --permanent --add-service=https
+sudo firewall-cmd --reload
+sudo firewall-cmd --list-all
+```
+
+### 6. Generate SSL Certificate and Private Key
+```bash
+sudo openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
+-keyout /home/secure.key \
+-out /home/secure.crt
+```
+
+### 7. Verify SSL Certificate
+```bash
+openssl x509 -in /home/secure.crt -noout -subject -issuer -dates
+```
+
+### 8. Copy Certificate and Key
+```bash
+sudo cp /home/secure.crt /etc/pki/tls/certs/
+sudo cp /home/secure.key /etc/pki/tls/private/
+```
+
+### 9. Set Private Key Permissions
+```bash
+sudo chmod 600 /etc/pki/tls/private/secure.key
+```
+
+### 10. Check SSL Configuration
+```bash
+sudo vi /etc/httpd/conf.d/ssl.conf
+```
+
+Configure these directives:
+```apache
+SSLCertificateFile /etc/pki/tls/certs/secure.crt
+SSLCertificateKeyFile /etc/pki/tls/private/secure.key
+```
+
+### 11. Create HTTPS Virtual Host
+```bash
+sudo vi /etc/httpd/conf.d/secure.conf
+```
+
+Configure the HTTPS VirtualHost on port 443 and HTTP-to-HTTPS redirect on port 80.
+
+### 12. Configure Hostname Resolution
+```bash
+sudo vi /etc/hosts
+```
+
+Add:
+```text
+192.168.10.20 secure.pune.com
+```
+
+### 13. Check SELinux Contexts
+```bash
+ls -ldZ /var/www/html/
+ls -lZ /etc/pki/tls/certs/secure.crt
+ls -lZ /etc/pki/tls/private/secure.key
+```
+
+### 14. Test Apache Configuration
+```bash
+sudo httpd -t
+```
+
+Expected output:
+```text
+Syntax OK
+```
+
+### 15. Restart Apache
+```bash
+sudo systemctl restart httpd
+sudo systemctl status httpd
+```
+
+### 16. Verify HTTPS Port
+```bash
+sudo ss -lntp | grep :443
+```
+
+### 17. Verify Hostname Resolution
+```bash
+getent hosts secure.pune.com
+```
+
+### 18. Test HTTPS Using curl
+```bash
+curl -k -I https://secure.pune.com
+```
+
+### 19. Check Apache Logs
+```bash
+sudo journalctl -u httpd
+sudo tail -f /var/log/httpd/error_log
+sudo tail -f /var/log/httpd/access_log
+```
+
+### 20. Browser Verification
+Open:
+```text
+https://secure.pune.com
+```
+
+**Note:** A self-signed certificate normally causes a browser security warning. This is expected in a lab environment.
+
+---
+
+## Important Notes
+
+- HTTP uses port 80.
+- HTTPS uses port 443.
+- `httpd` is the Apache web server service.
+- `mod_ssl` enables SSL/TLS support in Apache.
+- `openssl` is used to generate and inspect certificates.
+- `.crt` is the public certificate.
+- `.key` is the private key. Never upload the private key to GitHub.
+- `curl -k` skips certificate verification and should only be used for lab testing.
+- Replace `192.168.10.20` with your actual server IP address.
+- Use the same hostname consistently in the certificate, Apache configuration, `/etc/hosts`, and browser.
+
+## Module Outcome
+
+Successfully configured an Apache HTTPS website using a self-signed SSL certificate, enabled HTTPS firewall access, configured hostname resolution, and tested HTTP-to-HTTPS redirection.

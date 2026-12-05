@@ -1,0 +1,88 @@
+SELINUX COMMAND REFERENCE
+=========================
+
+1. CHECK SELINUX STATUS
+-----------------------
+sestatus
+getenforce
+sestatus -v
+
+2. SELINUX MODES
+----------------
+sudo setenforce 1
+sudo setenforce 0
+
+# 1 = Enforcing
+# 0 = Permissive
+# Disabled = Configured through /etc/selinux/config and reboot
+
+3. PERMANENT SELINUX CONFIGURATION
+----------------------------------
+sudo vi /etc/selinux/config
+
+# Set enforcing mode:
+SELINUX=enforcing
+
+# Set permissive mode:
+SELINUX=permissive
+
+# Apply permanent configuration after reboot:
+sudo reboot
+
+4. CHECK SELINUX FILE CONTEXT
+-----------------------------
+ls -Z /var/www/html
+ls -Z /var/www/
+ls -Zd /var/www/html
+
+5. RESTORE DEFAULT FILE CONTEXT
+-------------------------------
+sudo restorecon -Rv /var/www/html
+sudo restorecon -v /var/www/html/index.html
+
+6. CONFIGURE CUSTOM APACHE DIRECTORY
+------------------------------------
+sudo semanage fcontext -a -t httpd_sys_content_t "/var/www/mywebsite(/.*)?"
+sudo restorecon -Rv /var/www/mywebsite
+
+7. SELINUX BOOLEAN MANAGEMENT
+-----------------------------
+getsebool -a
+getsebool -a | grep httpd
+
+# Allow Apache outbound network connections when required:
+sudo setsebool -P httpd_can_network_connect on
+
+# Check the Boolean:
+getsebool httpd_can_network_connect
+
+8. SELINUX PORT MANAGEMENT
+--------------------------
+sudo semanage port -l
+sudo semanage port -l | grep http_port_t
+
+# Allow Apache to use TCP port 8080:
+sudo semanage port -a -t http_port_t -p tcp 8080
+
+# Check port configuration:
+sudo semanage port -l | grep http_port_t
+
+9. SELINUX TROUBLESHOOTING
+--------------------------
+sudo ausearch -m AVC -ts recent
+sudo ausearch -m AVC -ts today
+sudo journalctl -t setroubleshoot
+sudo sealert -a /var/log/audit/audit.log
+
+10. APACHE SELINUX VERIFICATION
+-------------------------------
+sudo systemctl status httpd
+ls -Z /var/www/html
+getenforce
+curl http://localhost
+
+11. SELINUX POLICY INFORMATION
+-------------------------------
+semanage fcontext -l
+semanage boolean -l
+se
